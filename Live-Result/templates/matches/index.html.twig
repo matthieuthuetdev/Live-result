@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Matchs en cours | Live Result{% endblock %}
+
+{% block body %}
+<main class="page-section">
+    <div class="container">
+        <div class="page-intro">
+            <p class="eyebrow">Centre live</p>
+            <h1>Matchs en cours</h1>
+            <p>Cette page accueillera la liste detaillee des rencontres en direct, avec score, temps de jeu et statistiques.</p>
+        </div>
+
+        <section class="content-panel">
+            <div class="row">
+                <div class="col-lg-8">
+                    <h2 class="panel-title">Flux principal</h2>
+                    <p class="mb-0">Aucun match n'est encore charge. La structure est prete pour brancher la future API maison.</p>
+                </div>
+                <div class="col-lg-4 mt-4 mt-lg-0">
+                    <div class="status-box">
+                        <p class="status-label">Statut</p>
+                        <p class="status-value">En attente de donnees live</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+{% endblock %}
