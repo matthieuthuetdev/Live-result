@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion | Live Result{% endblock %}
+
+{% block body %}
+<main class="page-section">
+    <div class="container">
+        <section class="auth-panel mx-auto">
+            <p class="eyebrow">Compte utilisateur</p>
+            <h1>Se connecter</h1>
+            <p>Page de connexion prete. Vous pourrez y integrer le formulaire Symfony Security quand vous passerez a l'authentification.</p>
+            <a href="{{ path('app_register') }}" class="btn btn-outline-light mt-3">Creer un compte</a>
+        </section>
+    </div>
+</main>
+{% endblock %}
