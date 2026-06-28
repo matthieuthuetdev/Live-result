@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Sports | Live Result{% endblock %}
+
+{% block body %}
+<main class="page-section">
+    <div class="container">
+        <div class="page-intro">
+            <p class="eyebrow">Catalogue sportif</p>
+            <h1>Sports disponibles au lancement</h1>
+            <p>Cette page servira ensuite a filtrer les competitions, les championnats et les matchs par discipline.</p>
+        </div>
+
+        <div class="row">
+            {% for sport in sports %}
+                <div class="col-md-6 col-lg-3 mb-4">
+                    <article class="sport-tile">
+                        <p class="sport-tile-label">Sport</p>
+                        <h2>{{ sport }}</h2>
+                        <p>Section prete pour afficher vos championnats, vos rencontres et les futurs filtres.</p>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</main>
+{% endblock %}
