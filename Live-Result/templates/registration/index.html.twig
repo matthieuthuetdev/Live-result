@@ -6,10 +6,45 @@
 <main class="page-section">
     <div class="container">
         <section class="auth-panel mx-auto">
-            <p class="eyebrow">Compte utilisateur</p>
             <h1>S'inscrire</h1>
-            <p>Page d'inscription prete. Vous pourrez y ajouter plus tard le formulaire, la validation et la creation de compte.</p>
-            <a href="{{ path('app_login') }}" class="btn btn-outline-light mt-3">J'ai deja un compte</a>
+            <p>Creez votre compte pour retrouver vos ligues favorites sur tous vos appareils.</p>
+
+            {% for error in errors %}
+                <div class="api-message api-message-error">
+                    <p>{{ error }}</p>
+                </div>
+            {% endfor %}
+
+            <form method="post" class="auth-form" novalidate>
+                <div class="form-group">
+                    <label class="auth-label" for="register-email">Adresse mail</label>
+                    <input id="register-email" class="form-control form-control-lg auth-control" type="email" name="email" value="{{ form_data.email }}" autocomplete="email" placeholder="exemple@mail.com">
+                </div>
+
+                <div class="form-group">
+                    <label class="auth-label" for="register-username">Pseudo</label>
+                    <input id="register-username" class="form-control form-control-lg auth-control" type="text" name="username" value="{{ form_data.username }}" autocomplete="username" placeholder="Votre pseudo">
+                </div>
+
+                <div class="form-group">
+                    <label class="auth-label" for="register-password">Mot de passe</label>
+                    <input id="register-password" class="form-control form-control-lg auth-control" type="password" name="password" autocomplete="new-password" required data-password-input>
+                </div>
+
+                <div class="password-rules" data-password-rules>
+                    <p class="password-rules-title">Votre mot de passe doit contenir :</p>
+                    <ul class="password-rules-list">
+                        <li data-password-rule="length">Au moins 8 caracteres</li>
+                        <li data-password-rule="lower">Une lettre minuscule</li>
+                        <li data-password-rule="upper">Une lettre majuscule</li>
+                        <li data-password-rule="digit">Un chiffre</li>
+                        <li data-password-rule="special">Un caractere speciale</li>
+                    </ul>
+                    <p class="password-rules-success" data-password-success hidden>Votre mot de passe est conforme !</p>
+                </div>
+
+                <button type="submit" class="btn btn-light btn-lg btn-block">Creer mon compte</button>
+            </form>
         </section>
     </div>
 </main>

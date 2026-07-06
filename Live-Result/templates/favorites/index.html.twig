@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes favoris | Live Result{% endblock %}
+
+{% block body %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-intro">
+            <p class="eyebrow">Mes favoris</p>
+            <h1>Vos ligues favorites</h1>
+            <p>Retrouvez rapidement les ligues que vous avez mises de cote.</p>
+            {% if is_guest_mode %}
+                <p>Mode invitee actif : vos favoris sont sauvegardes dans les cookies de ce navigateur.</p>
+            {% endif %}
+        </div>
+
+        <section class="league-grid">
+            {% for favorite in favorites %}
+                <div class="league-card-shell">
+                    <button
+                        type="button"
+                        class="favorite-toggle is-active"
+                        aria-label="Retirer des favoris"
+                        data-favorite-toggle
+                        data-sport="{{ favorite.sport }}"
+                        data-league-id="{{ favorite.leagueId }}"
+                        data-league-name="{{ favorite.leagueName }}"
+                        data-league-country="{{ favorite.leagueCountry }}"
+                        data-season="{{ favorite.season }}"
+                    >
+                        <span class="favorite-toggle-label">Favoris</span>
+                    </button>
+
+                    <a href="{{ path('app_sport_league_show', {sport: favorite.sport, leagueId: favorite.leagueId, name: favorite.leagueName, season: favorite.season}) }}" class="league-card">
+                        <div class="league-card-top">
+                            <div>
+                                <h2>{{ favorite.leagueName }}</h2>
+                                <p>{{ favorite.leagueCountry ?: 'International' }}</p>
+                            </div>
+                        </div>
+                        <p class="league-meta">
+                            {{ favorite.sport|capitalize }}
+                            {% if favorite.season %}
+                                - Saison {{ favorite.season }}
+                            {% endif %}
+                        </p>
+                    </a>
+                </div>
+            {% else %}
+                <div class="api-message">
+                    <p>Aucune ligue favorite pour le moment.</p>
+                </div>
+            {% endfor %}
+        </section>
+    </div>
+</section>
+{% endblock %}
