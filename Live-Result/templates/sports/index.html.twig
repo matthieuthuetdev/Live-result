@@ -6,22 +6,26 @@
 <main class="page-section">
     <div class="container">
         <div class="page-intro">
-            <p class="eyebrow">Catalogue sportif</p>
-            <h1>Sports disponibles au lancement</h1>
-            <p>Cette page servira ensuite a filtrer les competitions, les championnats et les matchs par discipline.</p>
+            <p class="eyebrow">Sports</p>
+            <h1>Choisir un sport</h1>
+            <p>Selectionne un sport pour ouvrir la liste des ligues et rechercher celle qui t'interesse.</p>
         </div>
 
-        <div class="row">
+        {% if api_error %}
+            <div class="api-message api-message-error">
+                <p>{{ api_error }}</p>
+            </div>
+        {% endif %}
+
+        <section class="sport-grid">
             {% for sport in sports %}
-                <div class="col-md-6 col-lg-3 mb-4">
-                    <article class="sport-tile">
-                        <p class="sport-tile-label">Sport</p>
-                        <h2>{{ sport }}</h2>
-                        <p>Section prete pour afficher vos championnats, vos rencontres et les futurs filtres.</p>
-                    </article>
-                </div>
+                <a href="{{ path('app_sport_show', {sport: sport.code}) }}" class="sport-nav-card">
+                    <p class="panel-label">Sport</p>
+                    <h2>{{ sport.name }}</h2>
+                    <p>Ouvrir les ligues et les matchs du jour.</p>
+                </a>
             {% endfor %}
-        </div>
+        </section>
     </div>
 </main>
 {% endblock %}

@@ -3,16 +3,14 @@
 {% block title %}Accueil | Live Result{% endblock %}
 
 {% block body %}
-<main>
+<main class="home-page">
     <section class="hero-section">
-        <div class="container">
+        <div class="container home-container">
             <div class="row align-items-center">
                 <div class="col-lg-7">
                     <p class="eyebrow">Scores en direct</p>
                     <h1 class="hero-title">Suivez les matchs importants, sport par sport, en temps reel.</h1>
-                    <p class="hero-copy">
-                        Live Result centralisera vos matchs en cours avec une interface claire, rapide et pensee pour le direct.
-                    </p>
+                    <p class="hero-copy">Les donnees se mettront a jour toutes les 15 min.</p>
                     <div class="hero-actions">
                         <a href="{{ path('app_matches') }}" class="btn btn-light btn-lg mr-3">Voir les matchs</a>
                         <a href="{{ path('app_sports') }}" class="btn btn-outline-light btn-lg">Explorer les sports</a>
@@ -22,12 +20,10 @@
                     <div class="hero-panel">
                         <p class="panel-label">Au lancement</p>
                         <ul class="launch-sports">
-                            <li>Hockey sur glace</li>
-                            <li>Football</li>
-                            <li>Basket</li>
-                            <li>Volley-ball</li>
+                            {% for sport in sports %}
+                                <li>{{ sport.name }}</li>
+                            {% endfor %}
                         </ul>
-                        <p class="panel-note">Les cartes matchs sont prêtes a accueillir les donnees de votre future API maison.</p>
                     </div>
                 </div>
             </div>
@@ -35,12 +31,20 @@
     </section>
 
     <section class="live-board-section">
-        <div class="container">
+        <div class="container home-container">
             <div class="section-heading">
                 <p class="eyebrow">Matchs en cours</p>
                 <h2>Vue d'ensemble par sport</h2>
-                <p>Les emplacements sont en place. Vous pourrez ensuite connecter chaque bloc a votre API.</p>
+                {% if updated_at %}
+                    <p>Derniere mise a jour des donnees : {{ updated_at|date('d/m/Y H:i') }}</p>
+                {% endif %}
             </div>
+
+            {% if api_error %}
+                <div class="api-message api-message-error">
+                    <p>{{ api_error }}</p>
+                </div>
+            {% endif %}
 
             <div class="row">
                 {% for sport in sports %}
@@ -48,16 +52,31 @@
                         <article class="sport-card h-100">
                             <div class="sport-card-header">
                                 <div>
-                                    <p class="sport-tag">{{ sport.tag }}</p>
                                     <h3>{{ sport.name }}</h3>
+                                    <p class="sport-card-count">{{ sport.count }} match{{ sport.count > 1 ? 's' : '' }} en direct</p>
                                 </div>
-                                <span class="live-dot"></span>
+                                <span class="live-dot {% if sport.count == 0 %}live-dot-idle{% endif %}"></span>
                             </div>
                             <p class="sport-description">{{ sport.description }}</p>
-                            <div class="empty-live-state">
-                                <p class="empty-live-title">Aucun match affiche pour le moment</p>
-                                <p class="empty-live-copy">Cette zone recevra les matchs en cours des que l'API sera connectee.</p>
-                            </div>
+
+                            {% if sport.firstMatch %}
+                                <a href="{{ path('app_match_show', {sport: sport.firstMatch.sport, id: sport.firstMatch.id}) }}" class="card-link-panel match-teaser">
+                                    <p class="match-teaser-label">Match a suivre</p>
+                                    <p class="empty-live-title">{{ sport.firstMatch.homeTeam.name }} vs {{ sport.firstMatch.awayTeam.name }}</p>
+                                    <p class="sport-preview-meta">{{ sport.firstMatch.league.name }}</p>
+                                    <p class="sport-preview-score">{{ sport.firstMatch.score.home }} - {{ sport.firstMatch.score.away }}</p>
+                                    <p class="sport-preview-meta">
+                                        {{ sport.firstMatch.status.long }}
+                                        {% if sport.firstMatch.status.elapsed is not null %}
+                                            - {{ sport.firstMatch.status.elapsed }}'
+                                        {% endif %}
+                                    </p>
+                                </a>
+                            {% else %}
+                                <div class="empty-live-state">
+                                    <p class="empty-live-title">Aucun match en direct</p>
+                                </div>
+                            {% endif %}
                         </article>
                     </div>
                 {% endfor %}

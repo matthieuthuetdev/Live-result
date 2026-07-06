@@ -2,38 +2,72 @@
 
 namespace App\Controller;
 
+use App\Service\FusionSportApiClient;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class HomePageController extends AbstractController
 {
+    private const SPORT_LABELS = [
+        'hockey' => 'Hockey sur glace',
+        'football' => 'Football',
+        'basketball' => 'Basket',
+        'volleyball' => 'Volley-ball',
+    ];
+
+    private const SPORT_DESCRIPTIONS = [
+        'hockey' => 'Les matchs de hockey en direct remontent ici depuis l API agregatrice.',
+        'football' => 'Les affiches de football en direct s affichent automatiquement.',
+        'basketball' => 'Les rencontres de basket en cours sont chargees depuis FusionSport.',
+        'volleyball' => 'Les matchs de volley en direct apparaissent ici des qu ils existent.',
+    ];
+
+    public function __construct(
+        private readonly FusionSportApiClient $fusionSportApiClient,
+    ) {
+    }
+
     #[Route('/', name: 'app_home_page')]
     public function index(): Response
     {
+        $liveMatchesResponse = $this->fusionSportApiClient->getLiveMatches();
+
         return $this->render('home_page/index.html.twig', [
-            'sports' => [
-                [
-                    'name' => 'Hockey sur glace',
-                    'tag' => 'Patinoire',
-                    'description' => 'Les prochains matchs live de hockey apparaitront ici.',
-                ],
-                [
-                    'name' => 'Football',
-                    'tag' => 'Stade',
-                    'description' => 'Les affiches de foot en direct seront ajoutees dans cette section.',
-                ],
-                [
-                    'name' => 'Basket',
-                    'tag' => 'Arena',
-                    'description' => 'Les rencontres de basket en cours seront bientot visibles.',
-                ],
-                [
-                    'name' => 'Volley-ball',
-                    'tag' => 'Gymnase',
-                    'description' => 'Les matchs live de volley seront listes ici.',
-                ],
-            ],
+            'sports' => $this->buildSportsSummary($liveMatchesResponse['matches'] ?? []),
+            'api_error' => $liveMatchesResponse['success'] ? null : ($liveMatchesResponse['error']['message'] ?? 'API indisponible.'),
+            'updated_at' => $liveMatchesResponse['updatedAt'] ?? null,
         ]);
+    }
+
+    private function buildSportsSummary(array $matches): array
+    {
+        $sports = [];
+
+        foreach (self::SPORT_LABELS as $sportCode => $label) {
+            $sports[$sportCode] = [
+                'code' => $sportCode,
+                'name' => $label,
+                'description' => self::SPORT_DESCRIPTIONS[$sportCode],
+                'count' => 0,
+                'firstMatch' => null,
+            ];
+        }
+
+        foreach ($matches as $match) {
+            $sportCode = $match['sport'] ?? null;
+
+            if (!isset($sports[$sportCode])) {
+                continue;
+            }
+
+            ++$sports[$sportCode]['count'];
+
+            if ($sports[$sportCode]['firstMatch'] === null) {
+                $sports[$sportCode]['firstMatch'] = $match;
+            }
+        }
+
+        return array_values($sports);
     }
 }

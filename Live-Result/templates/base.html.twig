@@ -22,12 +22,16 @@
             <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
         {% endif %}
     </head>
-    <body class="site-shell">
+    <body
+        class="site-shell"
+        data-favorite-toggle-url="{{ path('app_favorites_toggle') }}"
+        data-favorite-token="{{ csrf_token('favorite_league') }}"
+        data-guest-mode="{{ app.request.cookies.get('live_result_guest_mode') == '1' ? '1' : '0' }}"
+    >
         <nav class="navbar navbar-expand-lg navbar-dark site-navbar">
             <div class="container">
                 <a class="navbar-brand site-logo" href="{{ path('app_home_page') }}">
-                    <span class="site-logo-mark">LR</span>
-                    <span>Live Result</span>
+                    <img src="{{ asset('images/logo.png') }}" alt="Live Result" class="site-logo-image">
                 </a>
                 <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Basculer la navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -39,28 +43,70 @@
                             <a class="nav-link {% if app.request.attributes.get('_route') == 'app_home_page' %}active{% endif %}" href="{{ path('app_home_page') }}">Accueil</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {% if app.request.attributes.get('_route') == 'app_matches' %}active{% endif %}" href="{{ path('app_matches') }}">Matchs en cours</a>
-                        </li>
-                        <li class="nav-item">
                             <a class="nav-link {% if app.request.attributes.get('_route') == 'app_sports' %}active{% endif %}" href="{{ path('app_sports') }}">Sports</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {% if app.request.attributes.get('_route') == 'app_register' %}active{% endif %}" href="{{ path('app_register') }}">S'inscrire</a>
+                            <a class="nav-link {% if app.request.attributes.get('_route') == 'app_favorites' %}active{% endif %}" href="{{ path('app_favorites') }}">Mes favoris</a>
                         </li>
-                        <li class="nav-item ml-lg-2">
-                            <a class="btn btn-light site-login-btn {% if app.request.attributes.get('_route') == 'app_login' %}active{% endif %}" href="{{ path('app_login') }}">Se connecter</a>
+                        <li class="nav-item">
+                            <a class="nav-link {% if app.request.attributes.get('_route') == 'app_matches' %}active{% endif %}" href="{{ path('app_matches') }}">Matchs en direct</a>
                         </li>
+                        {% if app.user %}
+                            <li class="nav-item nav-user-badge">
+                                <span class="nav-link disabled">{{ app.user.username ?: app.user.email }}</span>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ path('app_logout') }}">Se deconnecter</a>
+                            </li>
+                        {% else %}
+                            <li class="nav-item">
+                                <a class="nav-link {% if app.request.attributes.get('_route') == 'app_register' %}active{% endif %}" href="{{ path('app_register') }}">S'inscrire</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if app.request.attributes.get('_route') == 'app_login' %}active{% endif %}" href="{{ path('app_login') }}">Se connecter</a>
+                            </li>
+                        {% endif %}
                     </ul>
                 </div>
             </div>
         </nav>
 
+        {% for label, messages in app.flashes %}
+            <section class="flash-stack container">
+                {% for message in messages %}
+                    <div class="flash-message flash-{{ label }}">{{ message }}</div>
+                {% endfor %}
+            </section>
+        {% endfor %}
+
         {% block body %}{% endblock %}
+
+        <div class="favorite-choice-modal" data-favorite-modal hidden>
+            <div class="favorite-choice-backdrop" data-favorite-modal-close></div>
+            <div class="favorite-choice-dialog" role="dialog" aria-modal="true" aria-labelledby="favorite-choice-title">
+                <button type="button" class="favorite-choice-close" data-favorite-modal-close aria-label="Fermer">x</button>
+                <p class="eyebrow">Favoris</p>
+                <h2 id="favorite-choice-title">Comment voulez-vous sauvegarder cette ligue ?</h2>
+                <p class="favorite-choice-copy">Connectez-vous, creez un compte ou continuez en mode invitee. En mode invitee, des cookies seront deposes pour sauvegarder vos favoris sur cet appareil.</p>
+                <div class="favorite-choice-actions">
+                    <a href="{{ path('app_login') }}" class="btn btn-light">Se connecter</a>
+                    <a href="{{ path('app_register') }}" class="btn btn-outline-light">Creer un compte</a>
+                    <button type="button" class="btn btn-outline-light" data-favorite-guest-action>Continuer en mode invitee</button>
+                </div>
+            </div>
+        </div>
 
         <footer class="site-footer">
             <div class="container d-flex flex-column flex-md-row justify-content-between align-items-md-center">
                 <p class="mb-2 mb-md-0">Live Result, le suivi des matchs en direct.</p>
-                <p class="mb-0 text-uppercase footer-tag">Hockey, football, basket, volley</p>
+                <div class="footer-actions text-md-right">
+                    <p class="mb-1 text-uppercase footer-tag">Hockey, football, basket, volley</p>
+                    {% if app.request.cookies.get('live_result_guest_mode') == '1' %}
+                        <form method="post" action="{{ path('app_guest_favorites_clear') }}" class="guest-delete-form" onsubmit="return confirm('Supprimer les favoris sauvegardes en mode invitee ?');">
+                            <button type="submit" class="guest-delete-link">Supprimer mes favoris invitee</button>
+                        </form>
+                    {% endif %}
+                </div>
             </div>
         </footer>
 
