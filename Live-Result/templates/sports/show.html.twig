@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ sport_label }} | Live Result{% endblock %}
+
+{% block body %}
+<main class="page-section">
+    <div class="container">
+        <div class="page-intro">
+            <p class="eyebrow">Sport</p>
+            <h1>{{ sport_label }}</h1>
+            <p>Recherche une ligue puis ouvre les matchs de la journee.</p>
+            <p>{{ total_leagues }} ligue{{ total_leagues > 1 ? 's' : '' }} trouvee{{ total_leagues > 1 ? 's' : '' }}.</p>
+            {% if updated_at %}
+                <p>Derniere mise a jour des donnees : {{ updated_at|date('d/m/Y H:i') }}</p>
+            {% endif %}
+        </div>
+
+        {% if api_error %}
+            <div class="api-message api-message-error">
+                <p>{{ api_error }}</p>
+            </div>
+        {% endif %}
+
+        <form method="get" class="search-panel">
+            <label for="league-search" class="search-label">Rechercher une ligue</label>
+            <div class="search-row">
+                <input id="league-search" type="search" name="q" value="{{ search }}" class="search-input" placeholder="Exemple : Ligue 1, NBA, NHL...">
+                <button type="submit" class="btn btn-light">Rechercher</button>
+            </div>
+        </form>
+
+        <section class="league-grid">
+            {% for league in leagues %}
+                <div class="league-card-shell">
+                    <button
+                        type="button"
+                        class="favorite-toggle {% if league.isFavorite %}is-active{% endif %}"
+                        aria-label="{% if league.isFavorite %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}"
+                        data-favorite-toggle
+                        data-sport="{{ sport }}"
+                        data-league-id="{{ league.id }}"
+                        data-league-name="{{ league.name }}"
+                        data-league-country="{{ league.country }}"
+                        data-season="{{ league.season }}"
+                    >
+                        <span class="favorite-toggle-label">Favoris</span>
+                    </button>
+
+                    <a href="{{ path('app_sport_league_show', {sport: sport, leagueId: league.id, name: league.name, season: league.season}) }}" class="league-card">
+                        <div class="league-card-top">
+                            {% if league.logo %}
+                                <img src="{{ league.logo }}" alt="{{ league.name }}" class="league-logo">
+                            {% endif %}
+                            <div>
+                                <h2>{{ league.name }}</h2>
+                                <p>{{ league.country ?: 'International' }}</p>
+                            </div>
+                        </div>
+                        <p class="league-meta">
+                            {% if league.season %}
+                                Saison {{ league.season }}
+                            {% else %}
+                                Ouvrir les matchs du jour
+                            {% endif %}
+                        </p>
+                    </a>
+                </div>
+            {% else %}
+                <div class="api-message">
+                    <p>Aucune ligue trouvee avec cette recherche.</p>
+                </div>
+            {% endfor %}
+        </section>
+
+        {% if total_pages > 1 %}
+            <nav class="pagination-bar" aria-label="Pagination des ligues">
+                {% if current_page > 1 %}
+                    <a href="{{ path('app_sport_show', {sport: sport, q: search, page: current_page - 1}) }}" class="pagination-link">Page precedente</a>
+                {% endif %}
+
+                <span class="pagination-state">Page {{ current_page }} / {{ total_pages }}</span>
+
+                {% if current_page < total_pages %}
+                    <a href="{{ path('app_sport_show', {sport: sport, q: search, page: current_page + 1}) }}" class="pagination-link">Page suivante</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}
