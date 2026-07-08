@@ -50,6 +50,10 @@ function initializePasswordRules() {
     updatePasswordRules();
 }
 
+function isUserAuthenticated() {
+    return document.body?.dataset.userAuthenticated === '1';
+}
+
 function openFavoriteModal(requestConfig) {
     if (!favoriteModal) {
         return;
@@ -222,6 +226,12 @@ document.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
         event.stopImmediatePropagation();
+
+        if (!guestModeEnabled && !isUserAuthenticated()) {
+            openFavoriteModal({ kind: 'match', payload: normalizeMatchDataset(matchToggleButton) });
+            return;
+        }
+
         sendFavoriteToggle('match', normalizeMatchDataset(matchToggleButton), guestModeEnabled ? 'guest' : 'account');
         return;
     }
@@ -232,6 +242,12 @@ document.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
         event.stopImmediatePropagation();
+
+        if (!guestModeEnabled && !isUserAuthenticated()) {
+            openFavoriteModal({ kind: 'league', payload: normalizeLeagueDataset(leagueToggleButton) });
+            return;
+        }
+
         sendFavoriteToggle('league', normalizeLeagueDataset(leagueToggleButton), guestModeEnabled ? 'guest' : 'account');
         return;
     }
