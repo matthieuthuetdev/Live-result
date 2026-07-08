@@ -48,6 +48,7 @@ function updatePasswordRules() {
 
 function initializePasswordRules() {
     updatePasswordRules();
+    guestModeEnabled = document.body?.dataset.guestMode === '1';
 }
 
 function isUserAuthenticated() {
@@ -165,7 +166,7 @@ function getRequestConfig(kind) {
     return {
         url: document.body?.dataset.favoriteToggleUrl ?? '',
         token: document.body?.dataset.favoriteToken ?? '',
-        errorMessage: 'Impossible de mettre ce favori à jour.',
+        errorMessage: 'Impossible de mettre ce favori a jour.',
     };
 }
 
@@ -174,13 +175,14 @@ async function sendFavoriteToggle(kind, payload, mode = 'account') {
     setFavoritePending(kind, payload, true);
 
     try {
-        if (!config.url || !config.token) {
-            window.alert('La page doit être rechargée avant de modifier les favoris.');
+        if (!config.url) {
+            window.alert('La page doit etre rechargee avant de modifier les favoris.');
             return;
         }
 
         const response = await fetch(config.url, {
             method: 'POST',
+            credentials: 'same-origin',
             headers: {
                 'Content-Type': 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
@@ -194,13 +196,7 @@ async function sendFavoriteToggle(kind, payload, mode = 'account') {
 
         const result = await response.json();
 
-        if (response.status === 403 && result.message === 'Jeton de sécurité invalide.') {
-            window.alert('La page a expiré. Elle va être rechargée pour récupérer un nouveau jeton de sécurité.');
-            window.location.reload();
-            return;
-        }
-
-        if (result.requiresChoice) {
+        if (result.requiresChoice && mode === 'account') {
             openFavoriteModal({ kind, payload });
             return;
         }
@@ -211,7 +207,9 @@ async function sendFavoriteToggle(kind, payload, mode = 'account') {
         }
 
         guestModeEnabled = result.guestMode === true || guestModeEnabled;
+        document.body.dataset.guestMode = guestModeEnabled ? '1' : '0';
         applyFavoriteState(kind, payload, result.isFavorite);
+        closeFavoriteModal();
     } catch (error) {
         window.alert(config.errorMessage);
     } finally {
@@ -256,6 +254,7 @@ document.addEventListener('click', (event) => {
 
     if (modalCloseTrigger) {
         closeFavoriteModal();
+        pendingFavoriteRequest = null;
     }
 });
 
@@ -267,7 +266,6 @@ if (favoriteGuestAction instanceof HTMLButtonElement) {
         }
 
         await sendFavoriteToggle(pendingFavoriteRequest.kind, pendingFavoriteRequest.payload, 'guest');
-        closeFavoriteModal();
     });
 }
 

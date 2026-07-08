@@ -56,10 +56,10 @@
                         </li>
                         {% if app.user %}
                             <li class="nav-item nav-user-badge">
-                                <span class="nav-link disabled">{{ app.user.username ?: app.user.email }}</span>
+                                <span class="nav-link disabled">Connect&eacute; : {{ app.user.username ?: app.user.email }}</span>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" href="{{ path('app_logout') }}">Se déconnecter</a>
+                                <a class="nav-link" href="{{ path('app_logout') }}">Se d&eacute;connecter</a>
                             </li>
                         {% else %}
                             <li class="nav-item">
@@ -89,12 +89,12 @@
             <div class="favorite-choice-dialog" role="dialog" aria-modal="true" aria-labelledby="favorite-choice-title">
                 <button type="button" class="favorite-choice-close" data-favorite-modal-close aria-label="Fermer">x</button>
                 <p class="eyebrow">Favoris</p>
-                <h2 id="favorite-choice-title">Comment voulez-vous sauvegarder cette ligue ?</h2>
-                <p class="favorite-choice-copy">Connectez-vous, créez un compte ou continuez en mode invitée. En mode invitée, des cookies seront déposés pour sauvegarder vos favoris sur cet appareil.</p>
+                <h2 id="favorite-choice-title">Comment voulez-vous sauvegarder ce favori ?</h2>
+                <p class="favorite-choice-copy">Connectez-vous, cr&eacute;ez un compte ou continuez en mode invit&eacute;e. En mode invit&eacute;e, des cookies seront d&eacute;pos&eacute;s pour sauvegarder vos favoris sur cet appareil.</p>
                 <div class="favorite-choice-actions">
                     <a href="{{ path('app_login') }}" class="btn btn-light">Se connecter</a>
-                    <a href="{{ path('app_register') }}" class="btn btn-outline-light">Créer un compte</a>
-                    <button type="button" class="btn btn-outline-light" data-favorite-guest-action>Continuer en mode invitée</button>
+                    <a href="{{ path('app_register') }}" class="btn btn-outline-light">Cr&eacute;er un compte</a>
+                    <button type="button" class="btn btn-outline-light" data-favorite-guest-action>Continuer en mode invit&eacute;e</button>
                 </div>
             </div>
         </div>
@@ -105,8 +105,8 @@
                 <div class="footer-actions text-md-right">
                     <p class="mb-1 text-uppercase footer-tag">Hockey, football, basket, volley</p>
                     {% if app.request.cookies.get('live_result_guest_mode') == '1' %}
-                        <form method="post" action="{{ path('app_guest_favorites_clear') }}" class="guest-delete-form" onsubmit="return confirm('Supprimer les favoris sauvegardés en mode invitée ?');">
-                            <button type="submit" class="guest-delete-link">Supprimer mes favoris invitée</button>
+                        <form method="post" action="{{ path('app_guest_favorites_clear') }}" class="guest-delete-form" onsubmit="return confirm('Supprimer les favoris sauvegard&eacute;s en mode invit&eacute;e ?');">
+                            <button type="submit" class="guest-delete-link">Supprimer mes favoris invit&eacute;e</button>
                         </form>
                     {% endif %}
                 </div>

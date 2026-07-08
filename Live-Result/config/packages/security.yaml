@@ -21,6 +21,7 @@ security:
                 target: app_home_page
             remember_me:
                 secret: '%kernel.secret%'
+                always_remember_me: true
                 lifetime: 604800
                 path: /
 
