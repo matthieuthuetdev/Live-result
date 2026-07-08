@@ -34,7 +34,7 @@
         <div class="container home-container">
             <div class="section-heading">
                 <p class="eyebrow">Matchs en cours</p>
-                <h2>Vue d'ensemble par sport</h2>
+                <h2>Vue d’ensemble par sport</h2>
                 {% if updated_at %}
                     <p>Dernière mise à jour des données : {{ updated_at|date('d/m/Y H:i') }}</p>
                 {% endif %}
@@ -59,19 +59,23 @@
                             </div>
                             <p class="sport-description">{{ sport.description }}</p>
 
-                            {% if sport.firstMatch %}
-                                <a href="{{ path('app_match_show', {sport: sport.firstMatch.sport, id: sport.firstMatch.id}) }}" class="card-link-panel match-teaser">
-                                    <p class="match-teaser-label">Match a suivre</p>
-                                    <p class="empty-live-title">{{ sport.firstMatch.homeTeam.name }} vs {{ sport.firstMatch.awayTeam.name }}</p>
-                                    <p class="sport-preview-meta">{{ sport.firstMatch.league.name }}</p>
-                                    <p class="sport-preview-score">{{ sport.firstMatch.score.home }} - {{ sport.firstMatch.score.away }}</p>
-                                    <p class="sport-preview-meta">
-                                        {{ sport.firstMatch.status.long }}
-                                        {% if sport.firstMatch.status.elapsed is not null %}
-                                            - {{ sport.firstMatch.status.elapsed }}'
-                                        {% endif %}
-                                    </p>
-                                </a>
+                            {% if sport.previewMatches is not empty %}
+                                <div class="home-match-stack">
+                                    {% for match in sport.previewMatches %}
+                                        <a href="{{ path('app_match_show', {sport: match.sport, id: match.id}) }}" class="card-link-panel match-teaser">
+                                            <p class="match-teaser-label">Match à suivre</p>
+                                            <p class="empty-live-title">{{ match.homeTeam.name }} vs {{ match.awayTeam.name }}</p>
+                                            <p class="sport-preview-meta">{{ match.league.name }}</p>
+                                            <p class="sport-preview-score">{{ match.score.home }} - {{ match.score.away }}</p>
+                                            <p class="sport-preview-meta">
+                                                {{ match.status.long }}
+                                                {% if match.status.elapsed is not null %}
+                                                    - {{ match.status.elapsed }}'
+                                                {% endif %}
+                                            </p>
+                                        </a>
+                                    {% endfor %}
+                                </div>
                             {% else %}
                                 <div class="empty-live-state">
                                     <p class="empty-live-title">Aucun match en direct</p>

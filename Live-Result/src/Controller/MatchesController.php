@@ -3,11 +3,11 @@
 namespace App\Controller;
 
 use App\Entity\User;
-use App\Service\LeagueFavoritesManager;
 use App\Service\FusionSportApiClient;
+use App\Service\LeagueFavoritesManager;
 use App\Service\MatchFavoritesManager;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -45,11 +45,8 @@ final class MatchesController extends AbstractController
             $todayMatches = $this->matchFavoritesManager->filterMatchesByFavorites($todayMatches, $favoriteMatchKeys);
         }
 
-        $featuredMatch = $liveMatches[0] ?? $todayMatches[0] ?? null;
-
         return $this->render('matches/index.html.twig', [
             'live_matches_by_sport' => $this->groupMatchesBySport($liveMatches),
-            'featured_match' => $featuredMatch,
             'view_mode' => $viewMode,
             'today_date' => $today,
             'live_updated_at' => $liveMatchesResponse['updatedAt'] ?? null,

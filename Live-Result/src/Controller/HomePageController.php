@@ -17,10 +17,10 @@ final class HomePageController extends AbstractController
     ];
 
     private const SPORT_DESCRIPTIONS = [
-        'hockey' => 'Les matchs de hockey en direct remontent ici depuis l API agregatrice.',
-        'football' => 'Les affiches de football en direct s affichent automatiquement.',
-        'basketball' => 'Les rencontres de basket en cours sont chargees depuis FusionSport.',
-        'volleyball' => 'Les matchs de volley en direct apparaissent ici des qu ils existent.',
+        'hockey' => 'Les matchs de hockey en direct remontent ici depuis l’API agrégatrice.',
+        'football' => 'Les affiches de football en direct s’affichent automatiquement.',
+        'basketball' => 'Les rencontres de basket en cours sont chargées depuis FusionSport.',
+        'volleyball' => 'Les matchs de volley en direct apparaissent ici dès qu’ils existent.',
     ];
 
     public function __construct(
@@ -50,7 +50,7 @@ final class HomePageController extends AbstractController
                 'name' => $label,
                 'description' => self::SPORT_DESCRIPTIONS[$sportCode],
                 'count' => 0,
-                'firstMatch' => null,
+                'previewMatches' => [],
             ];
         }
 
@@ -63,8 +63,8 @@ final class HomePageController extends AbstractController
 
             ++$sports[$sportCode]['count'];
 
-            if ($sports[$sportCode]['firstMatch'] === null) {
-                $sports[$sportCode]['firstMatch'] = $match;
+            if (count($sports[$sportCode]['previewMatches']) < 3) {
+                $sports[$sportCode]['previewMatches'][] = $match;
             }
         }
 

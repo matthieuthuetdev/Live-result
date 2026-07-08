@@ -10,7 +10,7 @@
             <h1>{{ match.homeTeam.name }} vs {{ match.awayTeam.name }}</h1>
             <p>{{ sport_label }}</p>
             {% if updated_at %}
-                <p>Dernière mise à jour des données : {{ updated_at|date('d/m/Y H:i') }}</p>
+                <p>Derni&egrave;re mise &agrave; jour des donn&eacute;es : {{ updated_at|date('d/m/Y H:i') }}</p>
             {% endif %}
         </div>
 
@@ -47,7 +47,7 @@
                             <p class="other-match-extra">{{ related_match.score.home }} - {{ related_match.score.away }} - {{ related_match.league.name }}</p>
                         </a>
 
-                        <div class="favorite-card-action">
+                        <div class="favorite-card-action favorite-card-action-inside">
                             <button
                                 type="button"
                                 class="favorite-toggle favorite-toggle-inline {% if related_match.isFavoriteMatch %}is-active{% endif %}"
@@ -97,7 +97,7 @@
                 </div>
 
                 <section class="live-history-panel">
-                    <p class="eyebrow">Résumé</p>
+                    <p class="eyebrow">R&eacute;sum&eacute;</p>
                     <div class="history-list">
                         <div class="history-row">
                             <span>Sport</span>
