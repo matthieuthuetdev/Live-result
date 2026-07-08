@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Service\LeagueFavoritesManager;
 use App\Service\FusionSportApiClient;
+use App\Service\MatchFavoritesManager;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,6 +23,7 @@ final class MatchesController extends AbstractController
     public function __construct(
         private readonly FusionSportApiClient $fusionSportApiClient,
         private readonly LeagueFavoritesManager $leagueFavoritesManager,
+        private readonly MatchFavoritesManager $matchFavoritesManager,
     ) {
     }
 
@@ -32,14 +34,15 @@ final class MatchesController extends AbstractController
         $viewMode = 'favorites' === $request->query->get('view') ? 'favorites' : 'all';
         $liveMatchesResponse = $this->fusionSportApiClient->getLiveMatches();
         $todayMatchesResponse = $this->fusionSportApiClient->getMatchesByDate($today);
-        $favoriteKeys = $this->leagueFavoritesManager->getFavoriteKeys($this->getUser() instanceof User ? $this->getUser() : null, $request);
+        $favoriteLeagueKeys = $this->leagueFavoritesManager->getFavoriteKeys($this->getUser() instanceof User ? $this->getUser() : null, $request);
+        $favoriteMatchKeys = $this->matchFavoritesManager->getFavoriteKeys($this->getUser() instanceof User ? $this->getUser() : null, $request);
 
-        $liveMatches = $this->decorateMatchesWithFavorites($liveMatchesResponse['matches'] ?? [], $favoriteKeys);
-        $todayMatches = $this->decorateMatchesWithFavorites($todayMatchesResponse['matches'] ?? [], $favoriteKeys);
+        $liveMatches = $this->decorateMatchesWithFavorites($liveMatchesResponse['matches'] ?? [], $favoriteLeagueKeys, $favoriteMatchKeys);
+        $todayMatches = $this->decorateMatchesWithFavorites($todayMatchesResponse['matches'] ?? [], $favoriteLeagueKeys, $favoriteMatchKeys);
 
         if ('favorites' === $viewMode) {
-            $liveMatches = $this->leagueFavoritesManager->filterMatchesByFavorites($liveMatches, $favoriteKeys);
-            $todayMatches = $this->leagueFavoritesManager->filterMatchesByFavorites($todayMatches, $favoriteKeys);
+            $liveMatches = $this->matchFavoritesManager->filterMatchesByFavorites($liveMatches, $favoriteMatchKeys);
+            $todayMatches = $this->matchFavoritesManager->filterMatchesByFavorites($todayMatches, $favoriteMatchKeys);
         }
 
         $featuredMatch = $liveMatches[0] ?? $todayMatches[0] ?? null;
@@ -63,23 +66,24 @@ final class MatchesController extends AbstractController
         $viewMode = 'favorites' === $request->query->get('view') ? 'favorites' : 'all';
         $matchResponse = $this->fusionSportApiClient->getSportMatch($sport, $id);
         $todayMatchesResponse = $this->fusionSportApiClient->getSportMatchesByDate($sport, $today);
-        $favoriteKeys = $this->leagueFavoritesManager->getFavoriteKeys($this->getUser() instanceof User ? $this->getUser() : null, $request);
+        $favoriteLeagueKeys = $this->leagueFavoritesManager->getFavoriteKeys($this->getUser() instanceof User ? $this->getUser() : null, $request);
+        $favoriteMatchKeys = $this->matchFavoritesManager->getFavoriteKeys($this->getUser() instanceof User ? $this->getUser() : null, $request);
 
         $match = $matchResponse['match'] ?? null;
-        $relatedMatches = $this->decorateMatchesWithFavorites($todayMatchesResponse['matches'] ?? [], $favoriteKeys);
+        $relatedMatches = $this->decorateMatchesWithFavorites($todayMatchesResponse['matches'] ?? [], $favoriteLeagueKeys, $favoriteMatchKeys);
 
         if (!is_array($match) || [] === $match) {
             throw $this->createNotFoundException('Match introuvable.');
         }
 
-        $match = $this->decorateMatchesWithFavorites([$match], $favoriteKeys)[0];
+        $match = $this->decorateMatchesWithFavorites([$match], $favoriteLeagueKeys, $favoriteMatchKeys)[0];
         $relatedMatches = array_values(array_filter(
             $relatedMatches,
             static fn (array $relatedMatch): bool => ($relatedMatch['id'] ?? null) !== $id
         ));
 
         if ('favorites' === $viewMode) {
-            $relatedMatches = $this->leagueFavoritesManager->filterMatchesByFavorites($relatedMatches, $favoriteKeys);
+            $relatedMatches = $this->matchFavoritesManager->filterMatchesByFavorites($relatedMatches, $favoriteMatchKeys);
         }
 
         return $this->render('matches/show.html.twig', [
@@ -129,16 +133,20 @@ final class MatchesController extends AbstractController
 
     /**
      * @param list<array<string, mixed>> $matches
-     * @param list<string> $favoriteKeys
+     * @param list<string> $favoriteLeagueKeys
+     * @param list<string> $favoriteMatchKeys
      *
      * @return list<array<string, mixed>>
      */
-    private function decorateMatchesWithFavorites(array $matches, array $favoriteKeys): array
+    private function decorateMatchesWithFavorites(array $matches, array $favoriteLeagueKeys, array $favoriteMatchKeys): array
     {
-        return array_map(function (array $match) use ($favoriteKeys): array {
-            $payload = $this->leagueFavoritesManager->createPayloadFromMatch($match);
-            $match['favoriteLeague'] = $payload;
-            $match['isFavoriteLeague'] = in_array($payload['leagueKey'], $favoriteKeys, true);
+        return array_map(function (array $match) use ($favoriteLeagueKeys, $favoriteMatchKeys): array {
+            $leaguePayload = $this->leagueFavoritesManager->createPayloadFromMatch($match);
+            $matchPayload = $this->matchFavoritesManager->createPayloadFromMatch($match);
+            $match['favoriteLeague'] = $leaguePayload;
+            $match['isFavoriteLeague'] = in_array($leaguePayload['leagueKey'], $favoriteLeagueKeys, true);
+            $match['favoriteMatch'] = $matchPayload;
+            $match['isFavoriteMatch'] = in_array($matchPayload['matchKey'], $favoriteMatchKeys, true);
 
             return $match;
         }, $matches);

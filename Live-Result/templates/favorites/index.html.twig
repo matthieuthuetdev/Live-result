@@ -52,6 +52,50 @@
                 </div>
             {% endfor %}
         </section>
+
+        <div class="page-intro mt-5">
+            <h2>Vos matchs favoris</h2>
+            <p>Retrouvez ici les matchs que vous avez ajoutes individuellement.</p>
+        </div>
+
+        <section class="league-match-list">
+            {% for favorite_match in favorite_matches %}
+                <div class="match-card-shell">
+                    <a href="{{ path('app_match_show', {sport: favorite_match.sport, id: favorite_match.matchId}) }}" class="league-match-card">
+                        <div class="match-league-bar">
+                            <span>{{ favorite_match.leagueName ?: 'Match favori' }}</span>
+                        </div>
+                        <p class="live-list-teams">{{ favorite_match.homeTeamName }} vs {{ favorite_match.awayTeamName }}</p>
+                        <p class="live-list-meta">{{ favorite_match.leagueCountry ?: favorite_match.sport|capitalize }}</p>
+                        {% if favorite_match.matchDate %}
+                            <p class="other-match-extra">{{ favorite_match.matchDate }}</p>
+                        {% endif %}
+                    </a>
+
+                    <div class="favorite-card-action">
+                        <button
+                            type="button"
+                            class="favorite-toggle favorite-toggle-inline is-active"
+                            aria-label="Retirer des favoris"
+                            data-favorite-match-toggle
+                            data-sport="{{ favorite_match.sport }}"
+                            data-match-id="{{ favorite_match.matchId }}"
+                            data-home-team-name="{{ favorite_match.homeTeamName }}"
+                            data-away-team-name="{{ favorite_match.awayTeamName }}"
+                            data-league-name="{{ favorite_match.leagueName }}"
+                            data-league-country="{{ favorite_match.leagueCountry }}"
+                            data-match-date="{{ favorite_match.matchDate }}"
+                        >
+                            <span class="favorite-toggle-label">Favoris</span>
+                        </button>
+                    </div>
+                </div>
+            {% else %}
+                <div class="api-message">
+                    <p>Aucun match favori pour le moment.</p>
+                </div>
+            {% endfor %}
+        </section>
     </div>
 </section>
 {% endblock %}

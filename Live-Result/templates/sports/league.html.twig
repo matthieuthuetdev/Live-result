@@ -46,20 +46,6 @@
         <section class="league-match-list">
             {% for match in matches %}
                 <div class="match-card-shell">
-                    <button
-                        type="button"
-                        class="favorite-toggle favorite-toggle-inline {% if match.isFavoriteLeague %}is-active{% endif %}"
-                        aria-label="{% if match.isFavoriteLeague %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}"
-                        data-favorite-toggle
-                        data-sport="{{ match.favoriteLeague.sport }}"
-                        data-league-id="{{ match.favoriteLeague.leagueId }}"
-                        data-league-name="{{ match.favoriteLeague.leagueName }}"
-                        data-league-country="{{ match.favoriteLeague.leagueCountry }}"
-                        data-season="{{ match.favoriteLeague.season }}"
-                    >
-                        <span class="favorite-toggle-label">Favoris</span>
-                    </button>
-
                     <a href="{{ path('app_match_show', {sport: match.sport, id: match.id, view: view_mode}) }}" class="league-match-card">
                         <div class="match-league-bar">
                             <span>{{ match.favoriteLeague.leagueName }}</span>
@@ -71,11 +57,29 @@
                             <p class="live-list-clock">
                                 {{ match.status.long }}
                                 {% if match.status.elapsed is not null %}
-                                    - {{ match.status.elapsed }}'
-                                {% endif %}
-                            </p>
-                        </div>
-                    </a>
+                                - {{ match.status.elapsed }}'
+                            {% endif %}
+                        </p>
+                    </div>
+                </a>
+
+                    <div class="favorite-card-action">
+                        <button
+                            type="button"
+                            class="favorite-toggle favorite-toggle-inline {% if match.isFavoriteMatch %}is-active{% endif %}"
+                            aria-label="{% if match.isFavoriteMatch %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}"
+                            data-favorite-match-toggle
+                            data-sport="{{ match.favoriteMatch.sport }}"
+                            data-match-id="{{ match.favoriteMatch.matchId }}"
+                            data-home-team-name="{{ match.favoriteMatch.homeTeamName }}"
+                            data-away-team-name="{{ match.favoriteMatch.awayTeamName }}"
+                            data-league-name="{{ match.favoriteMatch.leagueName }}"
+                            data-league-country="{{ match.favoriteMatch.leagueCountry }}"
+                            data-match-date="{{ match.favoriteMatch.matchDate }}"
+                        >
+                            <span class="favorite-toggle-label">Favoris</span>
+                        </button>
+                    </div>
                 </div>
             {% else %}
                 <div class="api-message">

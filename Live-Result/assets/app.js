@@ -3,6 +3,8 @@ import './styles/app.css';
 
 const favoriteToggleUrl = document.body?.dataset.favoriteToggleUrl ?? '';
 const favoriteToken = document.body?.dataset.favoriteToken ?? '';
+const favoriteMatchToggleUrl = document.body?.dataset.favoriteMatchToggleUrl ?? '';
+const favoriteMatchToken = document.body?.dataset.favoriteMatchToken ?? '';
 let guestModeEnabled = document.body?.dataset.guestMode === '1';
 
 const passwordInput = document.querySelector('[data-password-input]');
@@ -11,7 +13,7 @@ const passwordSuccess = document.querySelector('[data-password-success]');
 const favoriteModal = document.querySelector('[data-favorite-modal]');
 const favoriteGuestAction = document.querySelector('[data-favorite-guest-action]');
 
-let pendingFavoritePayload = null;
+let pendingFavoriteRequest = null;
 
 const passwordChecks = {
     length: (value) => value.length >= 8,
@@ -47,12 +49,12 @@ function updatePasswordRules() {
     passwordSuccess.hidden = validRules !== Object.keys(passwordChecks).length;
 }
 
-function openFavoriteModal(payload) {
+function openFavoriteModal(requestConfig) {
     if (!favoriteModal) {
         return;
     }
 
-    pendingFavoritePayload = payload;
+    pendingFavoriteRequest = requestConfig;
     favoriteModal.hidden = false;
     document.body.classList.add('modal-open');
 }
@@ -66,69 +68,159 @@ function closeFavoriteModal() {
     document.body.classList.remove('modal-open');
 }
 
-function normalizeDataset(button) {
+function buildLeagueDomKey(payload) {
+    const sport = String(payload.sport ?? '').trim().toLowerCase();
+    const leagueId = Number.parseInt(String(payload.leagueId ?? '0'), 10);
+    const leagueName = String(payload.leagueName ?? '').trim().toLowerCase();
+    const season = String(payload.season ?? '').trim().toLowerCase();
+
+    return `${sport}::${leagueId}::${leagueName}::${season}`;
+}
+
+function buildMatchDomKey(payload) {
+    const sport = String(payload.sport ?? '').trim().toLowerCase();
+    const matchId = Number.parseInt(String(payload.matchId ?? '0'), 10);
+
+    return `${sport}::${matchId}`;
+}
+
+function normalizeLeagueDataset(button) {
     return {
         sport: button.dataset.sport,
         leagueId: Number.parseInt(button.dataset.leagueId ?? '0', 10),
         leagueName: button.dataset.leagueName ?? '',
         leagueCountry: button.dataset.leagueCountry ?? '',
         season: button.dataset.season ?? '',
+        domKey: buildLeagueDomKey({
+            sport: button.dataset.sport,
+            leagueId: button.dataset.leagueId,
+            leagueName: button.dataset.leagueName,
+            season: button.dataset.season,
+        }),
     };
 }
 
-function getLeagueSelector(payload) {
-    const selectorParts = [
-        `[data-sport="${CSS.escape(payload.sport)}"]`,
-        `[data-league-id="${String(payload.leagueId)}"]`,
-    ];
-
-    return `[data-favorite-toggle]${selectorParts.join('')}`;
+function normalizeMatchDataset(button) {
+    return {
+        sport: button.dataset.sport,
+        matchId: Number.parseInt(button.dataset.matchId ?? '0', 10),
+        homeTeamName: button.dataset.homeTeamName ?? '',
+        awayTeamName: button.dataset.awayTeamName ?? '',
+        leagueName: button.dataset.leagueName ?? '',
+        leagueCountry: button.dataset.leagueCountry ?? '',
+        matchDate: button.dataset.matchDate ?? '',
+        domKey: buildMatchDomKey({
+            sport: button.dataset.sport,
+            matchId: button.dataset.matchId,
+        }),
+    };
 }
 
-function applyFavoriteState(payload, isFavorite) {
-    document.querySelectorAll(getLeagueSelector(payload)).forEach((button) => {
+function getLeagueButtons(payload) {
+    return [...document.querySelectorAll('[data-favorite-toggle]')].filter((button) => (
+        button instanceof HTMLButtonElement
+        && buildLeagueDomKey(normalizeLeagueDataset(button)) === payload.domKey
+    ));
+}
+
+function getMatchButtons(payload) {
+    return [...document.querySelectorAll('[data-favorite-match-toggle]')].filter((button) => (
+        button instanceof HTMLButtonElement
+        && buildMatchDomKey(normalizeMatchDataset(button)) === payload.domKey
+    ));
+}
+
+function setFavoritePending(kind, payload, isPending) {
+    const buttons = 'match' === kind ? getMatchButtons(payload) : getLeagueButtons(payload);
+
+    buttons.forEach((button) => {
+        button.disabled = isPending;
+        button.classList.toggle('is-loading', isPending);
+    });
+}
+
+function applyFavoriteState(kind, payload, isFavorite) {
+    const buttons = 'match' === kind ? getMatchButtons(payload) : getLeagueButtons(payload);
+
+    buttons.forEach((button) => {
         button.classList.toggle('is-active', isFavorite);
         button.setAttribute('aria-label', isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris');
     });
 }
 
-async function sendFavoriteToggle(payload, mode = 'account') {
-    const response = await fetch(favoriteToggleUrl, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-        },
-        body: JSON.stringify({
-            ...payload,
-            mode,
-            _token: favoriteToken,
-        }),
-    });
-
-    const result = await response.json();
-
-    if (result.requiresChoice) {
-        openFavoriteModal(payload);
-        return;
+function getRequestConfig(kind) {
+    if ('match' === kind) {
+        return {
+            url: favoriteMatchToggleUrl,
+            token: favoriteMatchToken,
+            errorMessage: 'Impossible de mettre ce match en favori pour le moment.',
+        };
     }
 
-    if (!response.ok || !result.success) {
-        window.alert(result.message ?? 'Impossible de mettre ce favori a jour.');
-        return;
-    }
+    return {
+        url: favoriteToggleUrl,
+        token: favoriteToken,
+        errorMessage: 'Impossible de mettre ce favori a jour.',
+    };
+}
 
-    guestModeEnabled = result.guestMode === true || guestModeEnabled;
-    applyFavoriteState(payload, result.isFavorite);
+async function sendFavoriteToggle(kind, payload, mode = 'account') {
+    const config = getRequestConfig(kind);
+    setFavoritePending(kind, payload, true);
+
+    try {
+        const response = await fetch(config.url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify({
+                ...payload,
+                mode,
+                _token: config.token,
+            }),
+        });
+
+        const result = await response.json();
+
+        if (result.requiresChoice) {
+            openFavoriteModal({ kind, payload });
+            return;
+        }
+
+        if (!response.ok || !result.success) {
+            window.alert(result.message ?? config.errorMessage);
+            return;
+        }
+
+        guestModeEnabled = result.guestMode === true || guestModeEnabled;
+        applyFavoriteState(kind, payload, result.isFavorite);
+    } catch (error) {
+        window.alert(config.errorMessage);
+    } finally {
+        setFavoritePending(kind, payload, false);
+    }
 }
 
 document.addEventListener('click', (event) => {
-    const toggleButton = event.target instanceof Element ? event.target.closest('[data-favorite-toggle]') : null;
+    const matchToggleButton = event.target instanceof Element ? event.target.closest('[data-favorite-match-toggle]') : null;
 
-    if (toggleButton instanceof HTMLButtonElement) {
+    if (matchToggleButton instanceof HTMLButtonElement) {
         event.preventDefault();
         event.stopPropagation();
-        sendFavoriteToggle(normalizeDataset(toggleButton), guestModeEnabled ? 'guest' : 'account');
+        event.stopImmediatePropagation();
+        sendFavoriteToggle('match', normalizeMatchDataset(matchToggleButton), guestModeEnabled ? 'guest' : 'account');
+        return;
+    }
+
+    const leagueToggleButton = event.target instanceof Element ? event.target.closest('[data-favorite-toggle]') : null;
+
+    if (leagueToggleButton instanceof HTMLButtonElement) {
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        sendFavoriteToggle('league', normalizeLeagueDataset(leagueToggleButton), guestModeEnabled ? 'guest' : 'account');
         return;
     }
 
@@ -141,12 +233,12 @@ document.addEventListener('click', (event) => {
 
 if (favoriteGuestAction instanceof HTMLButtonElement) {
     favoriteGuestAction.addEventListener('click', async () => {
-        if (!pendingFavoritePayload) {
+        if (!pendingFavoriteRequest) {
             closeFavoriteModal();
             return;
         }
 
-        await sendFavoriteToggle(pendingFavoritePayload, 'guest');
+        await sendFavoriteToggle(pendingFavoriteRequest.kind, pendingFavoriteRequest.payload, 'guest');
         closeFavoriteModal();
     });
 }

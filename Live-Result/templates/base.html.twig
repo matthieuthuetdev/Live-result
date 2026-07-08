@@ -26,6 +26,8 @@
         class="site-shell"
         data-favorite-toggle-url="{{ path('app_favorites_toggle') }}"
         data-favorite-token="{{ csrf_token('favorite_league') }}"
+        data-favorite-match-toggle-url="{{ path('app_favorite_matches_toggle') }}"
+        data-favorite-match-token="{{ csrf_token('favorite_match') }}"
         data-guest-mode="{{ app.request.cookies.get('live_result_guest_mode') == '1' ? '1' : '0' }}"
     >
         <nav class="navbar navbar-expand-lg navbar-dark site-navbar">

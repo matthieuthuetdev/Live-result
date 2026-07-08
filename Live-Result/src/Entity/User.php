@@ -44,10 +44,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(mappedBy: 'user', targetEntity: FavoriteLeague::class, orphanRemoval: true)]
     private Collection $favoriteLeagues;
 
+    /**
+     * @var Collection<int, FavoriteMatch>
+     */
+    #[ORM\OneToMany(mappedBy: 'user', targetEntity: FavoriteMatch::class, orphanRemoval: true)]
+    private Collection $favoriteMatches;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
         $this->favoriteLeagues = new ArrayCollection();
+        $this->favoriteMatches = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -157,6 +164,33 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         if ($this->favoriteLeagues->removeElement($favoriteLeague) && $favoriteLeague->getUser() === $this) {
             $favoriteLeague->setUser(null);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, FavoriteMatch>
+     */
+    public function getFavoriteMatches(): Collection
+    {
+        return $this->favoriteMatches;
+    }
+
+    public function addFavoriteMatch(FavoriteMatch $favoriteMatch): static
+    {
+        if (!$this->favoriteMatches->contains($favoriteMatch)) {
+            $this->favoriteMatches->add($favoriteMatch);
+            $favoriteMatch->setUser($this);
+        }
+
+        return $this;
+    }
+
+    public function removeFavoriteMatch(FavoriteMatch $favoriteMatch): static
+    {
+        if ($this->favoriteMatches->removeElement($favoriteMatch) && $favoriteMatch->getUser() === $this) {
+            $favoriteMatch->setUser(null);
         }
 
         return $this;
