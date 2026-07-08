@@ -8,7 +8,7 @@
         <div class="page-intro">
             <p class="eyebrow">Sports</p>
             <h1>Choisir un sport</h1>
-            <p>Selectionne un sport pour ouvrir la liste des ligues et rechercher celle qui t'interesse.</p>
+            <p>S&eacute;lectionne un sport pour ouvrir la liste des ligues et rechercher celle qui t'int&eacute;resse.</p>
         </div>
 
         {% if api_error %}
@@ -22,7 +22,7 @@
                 <a href="{{ path('app_sport_show', {sport: sport.code}) }}" class="sport-nav-card">
                     <p class="panel-label">Sport</p>
                     <h2>{{ sport.name }}</h2>
-                    <p>Ouvrir les ligues et les matchs du jour.</p>
+                    <p>{% if sport.is_available %}Ouvrir les ligues et les matchs du jour.{% else %}Ligues momentan&eacute;ment non disponibles.{% endif %}</p>
                 </a>
             {% endfor %}
         </section>

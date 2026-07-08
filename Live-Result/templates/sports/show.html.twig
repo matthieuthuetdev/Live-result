@@ -32,38 +32,52 @@
         <section class="league-grid">
             {% for league in leagues %}
                 <div class="league-card-shell">
-                    <button
-                        type="button"
-                        class="favorite-toggle {% if league.isFavorite %}is-active{% endif %}"
-                        aria-label="{% if league.isFavorite %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}"
-                        data-favorite-toggle
-                        data-sport="{{ sport }}"
-                        data-league-id="{{ league.id }}"
-                        data-league-name="{{ league.name }}"
-                        data-league-country="{{ league.country }}"
-                        data-season="{{ league.season }}"
-                    >
-                        <span class="favorite-toggle-label">Favoris</span>
-                    </button>
-
-                    <a href="{{ path('app_sport_league_show', {sport: sport, leagueId: league.id, name: league.name, season: league.season}) }}" class="league-card">
-                        <div class="league-card-top">
-                            {% if league.logo %}
-                                <img src="{{ league.logo }}" alt="{{ league.name }}" class="league-logo">
-                            {% endif %}
-                            <div>
-                                <h2>{{ league.name }}</h2>
-                                <p>{{ league.country ?: 'International' }}</p>
+                    {% if league.unavailable %}
+                        <article class="league-card league-card-unavailable">
+                            <div class="league-card-top">
+                                <div>
+                                    <h2>{{ league.name }}</h2>
+                                    <p>Non disponible</p>
+                                </div>
                             </div>
+                            <p class="league-meta">Les ligues de ce sport ne sont pas accessibles pour le moment via l’API.</p>
+                        </article>
+                    {% else %}
+                        <a href="{{ path('app_sport_league_show', {sport: sport, leagueId: league.id, name: league.name, season: league.season}) }}" class="league-card">
+                            <div class="league-card-top">
+                                {% if league.logo %}
+                                    <img src="{{ league.logo }}" alt="{{ league.name }}" class="league-logo">
+                                {% endif %}
+                                <div>
+                                    <h2>{{ league.name }}</h2>
+                                    <p>{{ league.country ?: 'International' }}</p>
+                                </div>
+                            </div>
+                            <p class="league-meta">
+                                {% if league.season %}
+                                    Saison {{ league.season }}
+                                {% else %}
+                                    Ouvrir les matchs du jour
+                                {% endif %}
+                            </p>
+                        </a>
+
+                        <div class="favorite-card-action favorite-card-action-bottom">
+                            <button
+                                type="button"
+                                class="favorite-toggle {% if league.isFavorite %}is-active{% endif %}"
+                                aria-label="{% if league.isFavorite %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}"
+                                data-favorite-toggle
+                                data-sport="{{ sport }}"
+                                data-league-id="{{ league.id }}"
+                                data-league-name="{{ league.name }}"
+                                data-league-country="{{ league.country }}"
+                                data-season="{{ league.season }}"
+                            >
+                                <span class="favorite-toggle-label">Favoris</span>
+                            </button>
                         </div>
-                        <p class="league-meta">
-                            {% if league.season %}
-                                Saison {{ league.season }}
-                            {% else %}
-                                Ouvrir les matchs du jour
-                            {% endif %}
-                        </p>
-                    </a>
+                    {% endif %}
                 </div>
             {% else %}
                 <div class="api-message">

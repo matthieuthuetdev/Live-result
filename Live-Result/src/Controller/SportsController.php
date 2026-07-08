@@ -3,8 +3,8 @@
 namespace App\Controller;
 
 use App\Entity\User;
-use App\Service\LeagueFavoritesManager;
 use App\Service\FusionSportApiClient;
+use App\Service\LeagueFavoritesManager;
 use App\Service\MatchFavoritesManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -32,13 +32,14 @@ final class SportsController extends AbstractController
     public function index(): Response
     {
         $sportsResponse = $this->fusionSportApiClient->getSports();
-        $sportCodes = $sportsResponse['sports'] ?? array_keys(self::SPORT_LABELS);
+        $availableSports = $sportsResponse['sports'] ?? [];
         $sports = [];
 
-        foreach ($sportCodes as $sportCode) {
+        foreach (self::SPORT_LABELS as $sportCode => $label) {
             $sports[] = [
                 'code' => $sportCode,
-                'name' => self::SPORT_LABELS[$sportCode] ?? ucfirst((string) $sportCode),
+                'name' => $label,
+                'is_available' => [] === $availableSports || in_array($sportCode, $availableSports, true),
             ];
         }
 
@@ -62,12 +63,29 @@ final class SportsController extends AbstractController
         $offset = ($page - 1) * self::LEAGUES_PER_PAGE;
         $paginatedLeagues = array_slice($leagues, $offset, self::LEAGUES_PER_PAGE);
         $paginatedLeagues = array_map(function (array $league) use ($favoriteKeys, $sport): array {
+            if (($league['unavailable'] ?? false) === true) {
+                $league['isFavorite'] = false;
+
+                return $league;
+            }
+
             $payload = $this->leagueFavoritesManager->createPayload($sport, $league['id'], $league['name'], $league['country'], $league['season']);
             $league['leagueKey'] = $payload['leagueKey'];
             $league['isFavorite'] = in_array($payload['leagueKey'], $favoriteKeys, true);
 
             return $league;
         }, $paginatedLeagues);
+
+        if ([] === $paginatedLeagues && null !== ($leaguesResponse['error']['message'] ?? null)) {
+            $paginatedLeagues[] = [
+                'id' => 0,
+                'name' => self::SPORT_LABELS[$sport] ?? ucfirst($sport),
+                'country' => '',
+                'logo' => '',
+                'season' => null,
+                'unavailable' => true,
+            ];
+        }
 
         return $this->render('sports/show.html.twig', [
             'sport' => $sport,
@@ -168,6 +186,7 @@ final class SportsController extends AbstractController
                 'country' => is_string($countryName) ? $countryName : '',
                 'logo' => is_string($logo) ? $logo : '',
                 'season' => $season,
+                'unavailable' => false,
             ];
         }
 
