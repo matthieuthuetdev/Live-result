@@ -7,9 +7,6 @@ const favoriteMatchToggleUrl = document.body?.dataset.favoriteMatchToggleUrl ?? 
 const favoriteMatchToken = document.body?.dataset.favoriteMatchToken ?? '';
 let guestModeEnabled = document.body?.dataset.guestMode === '1';
 
-const passwordInput = document.querySelector('[data-password-input]');
-const passwordRulesBox = document.querySelector('[data-password-rules]');
-const passwordSuccess = document.querySelector('[data-password-success]');
 const favoriteModal = document.querySelector('[data-favorite-modal]');
 const favoriteGuestAction = document.querySelector('[data-favorite-guest-action]');
 
@@ -24,6 +21,10 @@ const passwordChecks = {
 };
 
 function updatePasswordRules() {
+    const passwordInput = document.querySelector('[data-password-input]');
+    const passwordRulesBox = document.querySelector('[data-password-rules]');
+    const passwordSuccess = document.querySelector('[data-password-success]');
+
     if (!passwordInput || !passwordRulesBox || !passwordSuccess) {
         return;
     }
@@ -47,6 +48,10 @@ function updatePasswordRules() {
     });
 
     passwordSuccess.hidden = validRules !== Object.keys(passwordChecks).length;
+}
+
+function initializePasswordRules() {
+    updatePasswordRules();
 }
 
 function openFavoriteModal(requestConfig) {
@@ -243,7 +248,11 @@ if (favoriteGuestAction instanceof HTMLButtonElement) {
     });
 }
 
-if (passwordInput) {
-    passwordInput.addEventListener('input', updatePasswordRules);
-    updatePasswordRules();
-}
+document.addEventListener('input', (event) => {
+    if (event.target instanceof HTMLInputElement && event.target.matches('[data-password-input]')) {
+        updatePasswordRules();
+    }
+});
+
+document.addEventListener('turbo:load', initializePasswordRules);
+initializePasswordRules();
