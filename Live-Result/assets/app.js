@@ -1,10 +1,6 @@
 import './stimulus_bootstrap.js';
 import './styles/app.css';
 
-const favoriteToggleUrl = document.body?.dataset.favoriteToggleUrl ?? '';
-const favoriteToken = document.body?.dataset.favoriteToken ?? '';
-const favoriteMatchToggleUrl = document.body?.dataset.favoriteMatchToggleUrl ?? '';
-const favoriteMatchToken = document.body?.dataset.favoriteMatchToken ?? '';
 let guestModeEnabled = document.body?.dataset.guestMode === '1';
 
 const favoriteModal = document.querySelector('[data-favorite-modal]');
@@ -156,15 +152,15 @@ function applyFavoriteState(kind, payload, isFavorite) {
 function getRequestConfig(kind) {
     if ('match' === kind) {
         return {
-            url: favoriteMatchToggleUrl,
-            token: favoriteMatchToken,
+            url: document.body?.dataset.favoriteMatchToggleUrl ?? '',
+            token: document.body?.dataset.favoriteMatchToken ?? '',
             errorMessage: 'Impossible de mettre ce match en favori pour le moment.',
         };
     }
 
     return {
-        url: favoriteToggleUrl,
-        token: favoriteToken,
+        url: document.body?.dataset.favoriteToggleUrl ?? '',
+        token: document.body?.dataset.favoriteToken ?? '',
         errorMessage: 'Impossible de mettre ce favori a jour.',
     };
 }
@@ -174,6 +170,11 @@ async function sendFavoriteToggle(kind, payload, mode = 'account') {
     setFavoritePending(kind, payload, true);
 
     try {
+        if (!config.url || !config.token) {
+            window.alert('La page doit etre rechargee avant de modifier les favoris.');
+            return;
+        }
+
         const response = await fetch(config.url, {
             method: 'POST',
             headers: {
@@ -188,6 +189,12 @@ async function sendFavoriteToggle(kind, payload, mode = 'account') {
         });
 
         const result = await response.json();
+
+        if (response.status === 403 && result.message === 'Jeton de securite invalide.') {
+            window.alert('La page a expire. Elle va etre rechargee pour recuperer un nouveau jeton de securite.');
+            window.location.reload();
+            return;
+        }
 
         if (result.requiresChoice) {
             openFavoriteModal({ kind, payload });
