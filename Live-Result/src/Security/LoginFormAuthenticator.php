@@ -49,6 +49,8 @@ class LoginFormAuthenticator extends AbstractLoginFormAuthenticator
 
     public function onAuthenticationSuccess(Request $request, $token, string $firewallName): ?RedirectResponse
     {
+        $request->getSession()->getFlashBag()->add('success', 'Connexion réussie. Vous êtes maintenant connecté.');
+
         $targetPath = $this->getTargetPath($request->getSession(), $firewallName);
 
         if (null !== $targetPath) {

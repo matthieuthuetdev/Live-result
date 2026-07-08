@@ -39,7 +39,7 @@ final class FavoritesController extends AbstractController
         $payload = json_decode($request->getContent(), true);
 
         if (!is_array($payload)) {
-            return new JsonResponse(['success' => false, 'message' => 'Requete invalide.'], Response::HTTP_BAD_REQUEST);
+            return new JsonResponse(['success' => false, 'message' => 'Requête invalide.'], Response::HTTP_BAD_REQUEST);
         }
 
         $sport = strtolower(trim((string) ($payload['sport'] ?? '')));
@@ -50,11 +50,11 @@ final class FavoritesController extends AbstractController
         $mode = (string) ($payload['mode'] ?? 'account');
 
         if ('' === $sport || 0 >= $leagueId || '' === $leagueName) {
-            return new JsonResponse(['success' => false, 'message' => 'Donnees de favori incompletes.'], Response::HTTP_BAD_REQUEST);
+            return new JsonResponse(['success' => false, 'message' => 'Données de favori incomplètes.'], Response::HTTP_BAD_REQUEST);
         }
 
         if (!$this->isCsrfTokenValid('favorite_league', (string) ($payload['_token'] ?? ''))) {
-            return new JsonResponse(['success' => false, 'message' => 'Jeton de securite invalide.'], Response::HTTP_FORBIDDEN);
+            return new JsonResponse(['success' => false, 'message' => 'Jeton de sécurité invalide.'], Response::HTTP_FORBIDDEN);
         }
 
         $user = $this->getUser() instanceof User ? $this->getUser() : null;
@@ -89,7 +89,7 @@ final class FavoritesController extends AbstractController
     {
         $response = $this->redirectToRoute('app_home_page');
         $this->guestFavoritesManager->clear($response);
-        $this->addFlash('success', 'Les favoris invites ont bien ete supprimes.');
+        $this->addFlash('success', 'Les favoris invités ont bien été supprimés.');
 
         return $response;
     }
@@ -100,7 +100,7 @@ final class FavoritesController extends AbstractController
         $payload = json_decode($request->getContent(), true);
 
         if (!is_array($payload)) {
-            return new JsonResponse(['success' => false, 'message' => 'Requete invalide.'], Response::HTTP_BAD_REQUEST);
+            return new JsonResponse(['success' => false, 'message' => 'Requête invalide.'], Response::HTTP_BAD_REQUEST);
         }
 
         $sport = strtolower(trim((string) ($payload['sport'] ?? '')));
@@ -113,11 +113,11 @@ final class FavoritesController extends AbstractController
         $mode = (string) ($payload['mode'] ?? 'account');
 
         if ('' === $sport || 0 >= $matchId || '' === $homeTeamName || '' === $awayTeamName) {
-            return new JsonResponse(['success' => false, 'message' => 'Donnees de favori incompletes.'], Response::HTTP_BAD_REQUEST);
+            return new JsonResponse(['success' => false, 'message' => 'Données de favori incomplètes.'], Response::HTTP_BAD_REQUEST);
         }
 
         if (!$this->isCsrfTokenValid('favorite_match', (string) ($payload['_token'] ?? ''))) {
-            return new JsonResponse(['success' => false, 'message' => 'Jeton de securite invalide.'], Response::HTTP_FORBIDDEN);
+            return new JsonResponse(['success' => false, 'message' => 'Jeton de sécurité invalide.'], Response::HTTP_FORBIDDEN);
         }
 
         $user = $this->getUser() instanceof User ? $this->getUser() : null;

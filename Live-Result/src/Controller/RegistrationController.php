@@ -3,14 +3,14 @@
 namespace App\Controller;
 
 use App\Entity\User;
-use App\Security\LoginFormAuthenticator;
 use App\Repository\UserRepository;
+use App\Security\LoginFormAuthenticator;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Authentication\UserAuthenticatorInterface;
 
 final class RegistrationController extends AbstractController
@@ -43,19 +43,19 @@ final class RegistrationController extends AbstractController
             }
 
             if ('' !== $data['email'] && !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
-                $errors[] = 'L adresse mail n est pas valide.';
+                $errors[] = 'L’adresse mail n’est pas valide.';
             }
 
             if ('' !== $data['email'] && $userRepository->findOneBy(['email' => mb_strtolower($data['email'])]) instanceof User) {
-                $errors[] = 'Cette adresse mail est deja utilisee.';
+                $errors[] = 'Cette adresse mail est déjà utilisée.';
             }
 
             if ('' !== $data['username'] && $userRepository->findOneBy(['username' => $data['username']]) instanceof User) {
-                $errors[] = 'Ce pseudo est deja utilise.';
+                $errors[] = 'Ce pseudo est déjà utilisé.';
             }
 
             if (!$this->isPasswordValid($plainPassword)) {
-                $errors[] = 'Le mot de passe ne respecte pas toutes les conditions demandees.';
+                $errors[] = 'Le mot de passe ne respecte pas toutes les conditions demandées.';
             }
 
             if ([] === $errors) {
@@ -67,7 +67,7 @@ final class RegistrationController extends AbstractController
                 $entityManager->persist($user);
                 $entityManager->flush();
 
-                $this->addFlash('success', 'Votre compte a bien ete cree.');
+                $this->addFlash('success', 'Votre compte a bien été créé.');
 
                 return $userAuthenticator->authenticateUser($user, $loginFormAuthenticator, $request);
             }

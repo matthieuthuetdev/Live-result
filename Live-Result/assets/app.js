@@ -165,7 +165,7 @@ function getRequestConfig(kind) {
     return {
         url: document.body?.dataset.favoriteToggleUrl ?? '',
         token: document.body?.dataset.favoriteToken ?? '',
-        errorMessage: 'Impossible de mettre ce favori a jour.',
+        errorMessage: 'Impossible de mettre ce favori à jour.',
     };
 }
 
@@ -175,7 +175,7 @@ async function sendFavoriteToggle(kind, payload, mode = 'account') {
 
     try {
         if (!config.url || !config.token) {
-            window.alert('La page doit etre rechargee avant de modifier les favoris.');
+            window.alert('La page doit être rechargée avant de modifier les favoris.');
             return;
         }
 
@@ -194,8 +194,8 @@ async function sendFavoriteToggle(kind, payload, mode = 'account') {
 
         const result = await response.json();
 
-        if (response.status === 403 && result.message === 'Jeton de securite invalide.') {
-            window.alert('La page a expire. Elle va etre rechargee pour recuperer un nouveau jeton de securite.');
+        if (response.status === 403 && result.message === 'Jeton de sécurité invalide.') {
+            window.alert('La page a expiré. Elle va être rechargée pour récupérer un nouveau jeton de sécurité.');
             window.location.reload();
             return;
         }

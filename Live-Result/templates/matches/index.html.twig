@@ -6,9 +6,9 @@
 <main class="page-section">
     <div class="container match-live-page">
         <div class="page-intro">
-            <p class="eyebrow">Resultats</p>
+            <p class="eyebrow">Résultats</p>
             <h1>Les matchs en direct et le programme du jour</h1>
-            <p>Choisis un match pour ouvrir sa fiche complete.</p>
+            <p>Choisis un match pour ouvrir sa fiche complète.</p>
         </div>
 
         <div class="filter-toggle-group mb-4">
@@ -27,7 +27,7 @@
                 <p class="eyebrow">En direct</p>
                 <h2>Matchs en cours</h2>
                 {% if live_updated_at %}
-                    <p>Derniere mise a jour des donnees : {{ live_updated_at|date('d/m/Y H:i') }}</p>
+                    <p>Dernière mise à jour des données : {{ live_updated_at|date('d/m/Y H:i') }}</p>
                 {% endif %}
             </div>
 
@@ -95,7 +95,7 @@
                 <p class="eyebrow">Aujourd'hui</p>
                 <h2 class="sidebar-title">{{ today_date|date('d/m/Y') }}</h2>
                 {% if today_updated_at %}
-                    <p class="other-match-extra">Derniere mise a jour des donnees : {{ today_updated_at|date('H:i') }}</p>
+                    <p class="other-match-extra">Dernière mise à jour des données : {{ today_updated_at|date('H:i') }}</p>
                 {% endif %}
 
                 {% if today_matches is not empty %}
@@ -169,7 +169,7 @@
                             </div>
 
                             <section class="live-history-panel">
-                                <p class="eyebrow">Resume</p>
+                                <p class="eyebrow">Résumé</p>
                                 <div class="history-list">
                                     <div class="history-row">
                                         <span>Sport</span>
@@ -210,7 +210,7 @@
                     </div>
                 {% else %}
                     <div class="api-message">
-                        <p>Aucun resultat a afficher pour l instant.</p>
+                        <p>Aucun résultat à afficher pour l'instant.</p>
                     </div>
                 {% endif %}
             </section>

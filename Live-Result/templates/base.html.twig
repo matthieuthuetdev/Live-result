@@ -59,7 +59,7 @@
                                 <span class="nav-link disabled">{{ app.user.username ?: app.user.email }}</span>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" href="{{ path('app_logout') }}">Se deconnecter</a>
+                                <a class="nav-link" href="{{ path('app_logout') }}">Se déconnecter</a>
                             </li>
                         {% else %}
                             <li class="nav-item">
@@ -90,11 +90,11 @@
                 <button type="button" class="favorite-choice-close" data-favorite-modal-close aria-label="Fermer">x</button>
                 <p class="eyebrow">Favoris</p>
                 <h2 id="favorite-choice-title">Comment voulez-vous sauvegarder cette ligue ?</h2>
-                <p class="favorite-choice-copy">Connectez-vous, creez un compte ou continuez en mode invitee. En mode invitee, des cookies seront deposes pour sauvegarder vos favoris sur cet appareil.</p>
+                <p class="favorite-choice-copy">Connectez-vous, créez un compte ou continuez en mode invitée. En mode invitée, des cookies seront déposés pour sauvegarder vos favoris sur cet appareil.</p>
                 <div class="favorite-choice-actions">
                     <a href="{{ path('app_login') }}" class="btn btn-light">Se connecter</a>
-                    <a href="{{ path('app_register') }}" class="btn btn-outline-light">Creer un compte</a>
-                    <button type="button" class="btn btn-outline-light" data-favorite-guest-action>Continuer en mode invitee</button>
+                    <a href="{{ path('app_register') }}" class="btn btn-outline-light">Créer un compte</a>
+                    <button type="button" class="btn btn-outline-light" data-favorite-guest-action>Continuer en mode invitée</button>
                 </div>
             </div>
         </div>
@@ -105,8 +105,8 @@
                 <div class="footer-actions text-md-right">
                     <p class="mb-1 text-uppercase footer-tag">Hockey, football, basket, volley</p>
                     {% if app.request.cookies.get('live_result_guest_mode') == '1' %}
-                        <form method="post" action="{{ path('app_guest_favorites_clear') }}" class="guest-delete-form" onsubmit="return confirm('Supprimer les favoris sauvegardes en mode invitee ?');">
-                            <button type="submit" class="guest-delete-link">Supprimer mes favoris invitee</button>
+                        <form method="post" action="{{ path('app_guest_favorites_clear') }}" class="guest-delete-form" onsubmit="return confirm('Supprimer les favoris sauvegardés en mode invitée ?');">
+                            <button type="submit" class="guest-delete-link">Supprimer mes favoris invitée</button>
                         </form>
                     {% endif %}
                 </div>
