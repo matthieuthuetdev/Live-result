@@ -43,7 +43,7 @@
                             <p class="league-meta">Les ligues de ce sport ne sont pas accessibles pour le moment via l’API.</p>
                         </article>
                     {% else %}
-                        <a href="{{ path('app_sport_league_show', {sport: sport, leagueId: league.id, name: league.name, season: league.season}) }}" class="league-card">
+                        <a href="{{ path('app_sport_league_show', {sport: sport, leagueId: league.id, name: league.name, season: league.season}) }}" class="league-card league-card-content">
                             <div class="league-card-top">
                                 {% if league.logo %}
                                     <img src="{{ league.logo }}" alt="{{ league.name }}" class="league-logo">
@@ -65,7 +65,7 @@
                         <div class="favorite-card-action favorite-card-action-bottom">
                             <button
                                 type="button"
-                                class="favorite-toggle {% if league.isFavorite %}is-active{% endif %}"
+                                class="favorite-toggle favorite-toggle-inline {% if league.isFavorite %}is-active{% endif %}"
                                 aria-label="{% if league.isFavorite %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}"
                                 data-favorite-toggle
                                 data-sport="{{ sport }}"

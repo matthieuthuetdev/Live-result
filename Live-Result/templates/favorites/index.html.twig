@@ -17,34 +17,38 @@
         <section class="league-grid">
             {% for favorite in favorites %}
                 <div class="league-card-shell">
-                    <button
-                        type="button"
-                        class="favorite-toggle is-active"
-                        aria-label="Retirer des favoris"
-                        data-favorite-toggle
-                        data-sport="{{ favorite.sport }}"
-                        data-league-id="{{ favorite.leagueId }}"
-                        data-league-name="{{ favorite.leagueName }}"
-                        data-league-country="{{ favorite.leagueCountry }}"
-                        data-season="{{ favorite.season }}"
-                    >
-                        <span class="favorite-toggle-label">Favoris</span>
-                    </button>
-
-                    <a href="{{ path('app_sport_league_show', {sport: favorite.sport, leagueId: favorite.leagueId, name: favorite.leagueName, season: favorite.season}) }}" class="league-card">
-                        <div class="league-card-top">
-                            <div>
-                                <h2>{{ favorite.leagueName }}</h2>
-                                <p>{{ favorite.leagueCountry ?: 'International' }}</p>
+                    <div class="league-card-content">
+                        <a href="{{ path('app_sport_league_show', {sport: favorite.sport, leagueId: favorite.leagueId, name: favorite.leagueName, season: favorite.season}) }}" class="league-card">
+                            <div class="league-card-top">
+                                <div>
+                                    <h2>{{ favorite.leagueName }}</h2>
+                                    <p>{{ favorite.leagueCountry ?: 'International' }}</p>
+                                </div>
                             </div>
-                        </div>
-                        <p class="league-meta">
-                            {{ favorite.sport|capitalize }}
-                            {% if favorite.season %}
-                                - Saison {{ favorite.season }}
-                            {% endif %}
-                        </p>
-                    </a>
+                            <p class="league-meta">
+                                {{ favorite.sport|capitalize }}
+                                {% if favorite.season %}
+                                    - Saison {{ favorite.season }}
+                                {% endif %}
+                            </p>
+                        </a>
+                    </div>
+
+                    <div class="favorite-card-action favorite-card-action-bottom">
+                        <button
+                            type="button"
+                            class="favorite-toggle favorite-toggle-inline is-active"
+                            aria-label="Retirer des favoris"
+                            data-favorite-toggle
+                            data-sport="{{ favorite.sport }}"
+                            data-league-id="{{ favorite.leagueId }}"
+                            data-league-name="{{ favorite.leagueName }}"
+                            data-league-country="{{ favorite.leagueCountry }}"
+                            data-season="{{ favorite.season }}"
+                        >
+                            <span class="favorite-toggle-label">Favoris</span>
+                        </button>
+                    </div>
                 </div>
             {% else %}
                 <div class="api-message">
