@@ -66,10 +66,26 @@
                             {% if sport.previewMatches is not empty %}
                                 <div class="home-match-stack">
                                     {% for match in sport.previewMatches %}
-                                        <a href="{{ path('app_match_show', {sport: match.sport, id: match.id}) }}" class="card-link-panel match-teaser">
+                                        <article class="match-teaser">
                                             <p class="match-teaser-label">Match à suivre</p>
-                                            <p class="empty-live-title">{{ match.homeTeam.name }} vs {{ match.awayTeam.name }}</p>
-                                            <p class="sport-preview-meta">{{ match.league.name }}</p>
+                                            <p class="empty-live-title">
+                                                <a href="{{ path('app_match_show', {sport: match.sport, id: match.id}) }}" class="match-teaser-match-link">
+                                                    {{ match.homeTeam.name }} vs {{ match.awayTeam.name }}
+                                                </a>
+                                            </p>
+                                            <p class="sport-preview-meta">
+                                                <a
+                                                    href="{{ path('app_sport_league_show', {
+                                                        sport: match.sport,
+                                                        leagueId: match.league.id,
+                                                        name: match.league.name,
+                                                        season: match.league.season ?? null
+                                                    }) }}"
+                                                    class="match-teaser-league-link"
+                                                >
+                                                    {{ match.league.name }}
+                                                </a>
+                                            </p>
                                             <p class="sport-preview-score">{{ match.score.home }} - {{ match.score.away }}</p>
                                             <p class="sport-preview-meta">
                                                 {{ match.status.long }}
@@ -77,7 +93,7 @@
                                                     - {{ match.status.elapsed }}'
                                                 {% endif %}
                                             </p>
-                                        </a>
+                                        </article>
                                     {% endfor %}
                                 </div>
                             {% else %}

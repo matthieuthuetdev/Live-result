@@ -303,6 +303,32 @@ a {
     text-transform: uppercase;
 }
 
+.match-teaser-league-link,
+.match-teaser-match-link {
+    color: #ffffff;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.match-teaser-league-link:hover,
+.match-teaser-league-link:focus,
+.match-teaser-match-link:hover,
+.match-teaser-match-link:focus {
+    color: #ffffff;
+    opacity: 0.85;
+    text-decoration: none;
+    border-bottom-color: #ffffff;
+}
+
+.match-teaser-actions {
+    margin-top: 1rem;
+}
+
+.match-teaser-match-link {
+    font-weight: 700;
+}
+
 .live-dot-idle {
     opacity: 0.35;
     box-shadow: none;
