@@ -21,7 +21,11 @@
                         <p class="panel-label">Au lancement</p>
                         <ul class="launch-sports">
                             {% for sport in sports %}
-                                <li>{{ sport.name }}</li>
+                                <li>
+                                    <a href="{{ path('app_sport_show', {sport: sport.code}) }}" class="launch-sport-link">
+                                        {{ sport.name }}
+                                    </a>
+                                </li>
                             {% endfor %}
                         </ul>
                     </div>
