@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Sports | Live Result{% endblock %}
+
+{% block body %}
+<main class="page-section">
+    <div class="container">
+        <div class="page-intro">
+            <p class="eyebrow">Sports</p>
+            <h1>Choisir un sport</h1>
+            <p>S&eacute;lectionne un sport pour ouvrir la liste des ligues et rechercher celle qui t'int&eacute;resse.</p>
+        </div>
+
+        {% if api_error %}
+            <div class="api-message api-message-error">
+                <p>{{ api_error }}</p>
+            </div>
+        {% endif %}
+
+        <section class="sport-grid">
+            {% for sport in sports %}
+                <a href="{{ path('app_sport_show', {sport: sport.code}) }}" class="sport-nav-card">
+                    <p class="panel-label">Sport</p>
+                    <h2>{{ sport.name }}</h2>
+                    <p>{% if sport.is_available %}Ouvrir les ligues et les matchs du jour.{% else %}Ligues momentan&eacute;ment non disponibles.{% endif %}</p>
+                </a>
+            {% endfor %}
+        </section>
+    </div>
+</main>
+{% endblock %}

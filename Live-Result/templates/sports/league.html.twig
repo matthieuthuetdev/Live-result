@@ -1,0 +1,92 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ league_name }} | Live Result{% endblock %}
+
+{% block body %}
+<main class="page-section">
+    <div class="container">
+        <div class="page-intro">
+            <p class="eyebrow">Ligue</p>
+            <h1>{{ league_name }}</h1>
+            <p>{{ sport_label }} - matchs de la journée du {{ today_date|date('d/m/Y') }}</p>
+            {% if updated_at %}
+                <p>Dernière mise à jour des données : {{ updated_at|date('d/m/Y H:i') }}</p>
+            {% endif %}
+        </div>
+
+        <div class="list-toolbar">
+            <div class="league-inline-header">
+                <button
+                    type="button"
+                    class="favorite-toggle {% if league_is_favorite %}is-active{% endif %}"
+                    aria-label="{% if league_is_favorite %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}"
+                    data-favorite-toggle
+                    data-sport="{{ league_payload.sport }}"
+                    data-league-id="{{ league_payload.leagueId }}"
+                    data-league-name="{{ league_payload.leagueName }}"
+                    data-league-country="{{ league_payload.leagueCountry }}"
+                    data-season="{{ league_payload.season }}"
+                >
+                    <span class="favorite-toggle-label">Favoris</span>
+                </button>
+                <p class="league-inline-meta">Ajouter cette ligue aux favoris</p>
+            </div>
+            <div class="filter-toggle-group">
+                <a href="{{ path('app_sport_league_show', {sport: sport, leagueId: league_id, name: league_name, season: league_payload.season, view: 'all'}) }}" class="pill-link {% if view_mode == 'all' %}is-active{% endif %}">Tout</a>
+                <a href="{{ path('app_sport_league_show', {sport: sport, leagueId: league_id, name: league_name, season: league_payload.season, view: 'favorites'}) }}" class="pill-link {% if view_mode == 'favorites' %}is-active{% endif %}">Favoris uniquement</a>
+            </div>
+        </div>
+
+        {% if api_error %}
+            <div class="api-message api-message-error">
+                <p>{{ api_error }}</p>
+            </div>
+        {% endif %}
+
+        <section class="league-match-list">
+            {% for match in matches %}
+                <div class="match-card-shell">
+                    <a href="{{ path('app_match_show', {sport: match.sport, id: match.id, view: view_mode}) }}" class="league-match-card">
+                        <div class="match-league-bar">
+                            <span>{{ match.favoriteLeague.leagueName }}</span>
+                        </div>
+                        <p class="live-list-teams">{{ match.homeTeam.name }} vs {{ match.awayTeam.name }}</p>
+                        <p class="live-list-meta">{{ match.league.country ?: sport_label }}</p>
+                        <div class="live-list-status">
+                            <p class="live-list-score">{{ match.score.home }} - {{ match.score.away }}</p>
+                            <p class="live-list-clock">
+                                {{ match.status.long }}
+                                {% if match.status.elapsed is not null %}
+                                - {{ match.status.elapsed }}'
+                            {% endif %}
+                        </p>
+                    </div>
+                </a>
+
+                    <div class="favorite-card-action">
+                        <button
+                            type="button"
+                            class="favorite-toggle favorite-toggle-inline {% if match.isFavoriteMatch %}is-active{% endif %}"
+                            aria-label="{% if match.isFavoriteMatch %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}"
+                            data-favorite-match-toggle
+                            data-sport="{{ match.favoriteMatch.sport }}"
+                            data-match-id="{{ match.favoriteMatch.matchId }}"
+                            data-home-team-name="{{ match.favoriteMatch.homeTeamName }}"
+                            data-away-team-name="{{ match.favoriteMatch.awayTeamName }}"
+                            data-league-name="{{ match.favoriteMatch.leagueName }}"
+                            data-league-country="{{ match.favoriteMatch.leagueCountry }}"
+                            data-match-date="{{ match.favoriteMatch.matchDate }}"
+                        >
+                            <span class="favorite-toggle-label">Favoris</span>
+                        </button>
+                    </div>
+                </div>
+            {% else %}
+                <div class="api-message">
+                    <p>Aucun match pour cette ligue avec le filtre actuel.</p>
+                </div>
+            {% endfor %}
+        </section>
+    </div>
+</main>
+{% endblock %}

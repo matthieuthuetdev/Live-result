@@ -1,0 +1,105 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes favoris | Live Result{% endblock %}
+
+{% block body %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-intro">
+            <p class="eyebrow">Mes favoris</p>
+            <h1>Vos ligues favorites</h1>
+            <p>Retrouvez rapidement les ligues que vous avez mises de côté.</p>
+            {% if is_guest_mode %}
+                <p>Mode invitée actif : vos favoris sont sauvegardés dans les cookies de ce navigateur.</p>
+            {% endif %}
+        </div>
+
+        <section class="league-grid">
+            {% for favorite in favorites %}
+                <div class="league-card-shell">
+                    <div class="league-card-content">
+                        <a href="{{ path('app_sport_league_show', {sport: favorite.sport, leagueId: favorite.leagueId, name: favorite.leagueName, season: favorite.season}) }}" class="league-card">
+                            <div class="league-card-top">
+                                <div>
+                                    <h2>{{ favorite.leagueName }}</h2>
+                                    <p>{{ favorite.leagueCountry ?: 'International' }}</p>
+                                </div>
+                            </div>
+                            <p class="league-meta">
+                                {{ favorite.sport|capitalize }}
+                                {% if favorite.season %}
+                                    - Saison {{ favorite.season }}
+                                {% endif %}
+                            </p>
+                        </a>
+                    </div>
+
+                    <div class="favorite-card-action favorite-card-action-bottom">
+                        <button
+                            type="button"
+                            class="favorite-toggle favorite-toggle-inline is-active"
+                            aria-label="Retirer des favoris"
+                            data-favorite-toggle
+                            data-sport="{{ favorite.sport }}"
+                            data-league-id="{{ favorite.leagueId }}"
+                            data-league-name="{{ favorite.leagueName }}"
+                            data-league-country="{{ favorite.leagueCountry }}"
+                            data-season="{{ favorite.season }}"
+                        >
+                            <span class="favorite-toggle-label">Favoris</span>
+                        </button>
+                    </div>
+                </div>
+            {% else %}
+                <div class="api-message">
+                    <p>Aucune ligue favorite pour le moment.</p>
+                </div>
+            {% endfor %}
+        </section>
+
+        <div class="page-intro mt-5">
+            <h2>Vos matchs favoris</h2>
+            <p>Retrouvez ici les matchs que vous avez ajoutés individuellement.</p>
+        </div>
+
+        <section class="league-match-list">
+            {% for favorite_match in favorite_matches %}
+                <div class="match-card-shell">
+                    <a href="{{ path('app_match_show', {sport: favorite_match.sport, id: favorite_match.matchId}) }}" class="league-match-card">
+                        <div class="match-league-bar">
+                            <span>{{ favorite_match.leagueName ?: 'Match favori' }}</span>
+                        </div>
+                        <p class="live-list-teams">{{ favorite_match.homeTeamName }} vs {{ favorite_match.awayTeamName }}</p>
+                        <p class="live-list-meta">{{ favorite_match.leagueCountry ?: favorite_match.sport|capitalize }}</p>
+                        {% if favorite_match.matchDate %}
+                            <p class="other-match-extra">{{ favorite_match.matchDate }}</p>
+                        {% endif %}
+                    </a>
+
+                    <div class="favorite-card-action">
+                        <button
+                            type="button"
+                            class="favorite-toggle favorite-toggle-inline is-active"
+                            aria-label="Retirer des favoris"
+                            data-favorite-match-toggle
+                            data-sport="{{ favorite_match.sport }}"
+                            data-match-id="{{ favorite_match.matchId }}"
+                            data-home-team-name="{{ favorite_match.homeTeamName }}"
+                            data-away-team-name="{{ favorite_match.awayTeamName }}"
+                            data-league-name="{{ favorite_match.leagueName }}"
+                            data-league-country="{{ favorite_match.leagueCountry }}"
+                            data-match-date="{{ favorite_match.matchDate }}"
+                        >
+                            <span class="favorite-toggle-label">Favoris</span>
+                        </button>
+                    </div>
+                </div>
+            {% else %}
+                <div class="api-message">
+                    <p>Aucun match favori pour le moment.</p>
+                </div>
+            {% endfor %}
+        </section>
+    </div>
+</section>
+{% endblock %}
