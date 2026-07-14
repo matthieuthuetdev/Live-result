@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion | Live Result{% endblock %}
+
+{% block body %}
+<main class="page-section">
+    <div class="container">
+        <section class="auth-panel mx-auto">
+            <h1>Se connecter</h1>
+            <p>Entrez votre adresse mail ou votre pseudo pour retrouver vos favoris.</p>
+
+            {% if error %}
+                <div class="api-message api-message-error">
+                    <p>{{ error.messageKey|trans(error.messageData, 'security') }}</p>
+                </div>
+            {% endif %}
+
+            <form method="post" class="auth-form">
+                <div class="form-group">
+                    <label class="auth-label" for="login-field">Adresse mail ou pseudo</label>
+                    <input id="login-field" class="form-control form-control-lg auth-control" type="text" name="login" value="{{ last_username }}" autocomplete="username" required placeholder="Mail ou pseudo">
+                </div>
+
+                <div class="form-group">
+                    <label class="auth-label" for="login-password">Mot de passe</label>
+                    <input id="login-password" class="form-control form-control-lg auth-control" type="password" name="password" autocomplete="current-password" required placeholder="Votre mot de passe">
+                </div>
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                <button type="submit" class="btn btn-light btn-lg btn-block">Me connecter</button>
+            </form>
+        </section>
+    </div>
+</main>
+{% endblock %}
